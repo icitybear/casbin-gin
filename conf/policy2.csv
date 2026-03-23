@@ -1,0 +1,10 @@
+p, reader, web1, read
+p, reader, web2, read
+p, writer, web1, write
+p, writer, web2, write
+
+g, zhangsan, reader
+g, lisi, writer
+g, wangwu, reader
+g, zhaoliu, reader
+g, zhaoliu, writer

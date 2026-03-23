@@ -1,0 +1,7 @@
+{
+  "timeline.excludeSources": [],
+  "localHistory.exclude": {
+    "**/*.csv": true,
+    "**/*.conf": true
+  }
+}

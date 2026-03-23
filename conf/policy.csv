@@ -1,0 +1,5 @@
+p, zhangsan, web1, read, allow
+p, zhangsan, web1, write, allow
+p, zhangsan, web2, read, allow
+p, zhangsan, web2, write, allow
+p, lisi, web1, read, allow
