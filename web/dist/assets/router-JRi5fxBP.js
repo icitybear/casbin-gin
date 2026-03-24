@@ -1,0 +1,1 @@
+import{r as e}from"./request-BgoGFXb9.js";const s=()=>e.get("/api/routers"),u=t=>e.post("/api/routers",t),a=(t,r)=>e.put(`/api/routers/${t}`,r),p=t=>e.delete(`/api/routers/${t}`);export{u as c,p as d,s as g,a as u};

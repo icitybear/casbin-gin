@@ -1,0 +1,1 @@
+import{r as o}from"./request-BgoGFXb9.js";const a=()=>o.get("/api/roles"),l=e=>o.post("/api/roles",e),r=(e,s)=>o.put(`/api/roles/${e}`,s),p=e=>o.delete(`/api/roles/${e}`);export{l as c,p as d,a as g,r as u};
