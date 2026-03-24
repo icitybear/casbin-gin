@@ -10,7 +10,7 @@ import (
 
 func InitDatabase() (*gorm.DB, error) {
 
-	source := "root:citybear@(127.0.0.1:13306)/mydata" // 账号：密码 ip端口 数据库名
+	source := "root:citybear@(127.0.0.1:13306)/rbac" // 账号：密码 ip端口 数据库名
 	dsn := fmt.Sprintf("%s?charset=utf8mb4&readTimeout=%ds&writeTimeout=%ds&parseTime=True&loc=Local", source, 3, 3)
 	db, err := gorm.Open(mysql.Open(dsn), &gorm.Config{
 		SkipDefaultTransaction: true, // 事务

@@ -3,6 +3,8 @@ package main
 import (
 	"casbin-gin/constant"
 	"casbin-gin/core"
+	"casbin-gin/internal/biz"
+	"casbin-gin/internal/models"
 	"casbin-gin/middleware"
 	"casbin-gin/pkg/response"
 	"context"
@@ -44,10 +46,26 @@ func main() {
 		panic(err)
 	}
 	// db.AutoMigrate(&gormadapter.CasbinRule{}) // 建表语句
+	if err := db.AutoMigrate(&models.Router{}, &models.Role{}, &models.User{}, &models.RouterRole{}, &models.UserRole{}); err != nil {
+		panic(err)
+	}
 	enforce, err := core.NewCasbinAdapter(db)
 	if err != nil {
 		panic(err)
 	}
+
+	// 启动时全量同步 Casbin 策略
+	casbinSync := biz.NewCasbinSync(db, enforce)
+	if err := casbinSync.LoadAll(); err != nil {
+		slog.Error("casbin sync load all failed", "error", err)
+	}
+
+	// 初始化所有 Biz 实例
+	routerBiz := biz.NewRouterBiz(db, enforce)
+	roleBiz := biz.NewRoleBiz(db, enforce)
+	userBiz := biz.NewUserBiz(db, enforce)
+	userRoleBiz := biz.NewUserRoleBiz(db, enforce)
+	routerRoleBiz := biz.NewRouterRoleBiz(db, enforce)
 
 	// tag: 使用 gin.New() 而不是 gin.Default()，避免内置日志干扰
 	r := gin.New() // 不要用 gin.Default()
@@ -55,6 +73,45 @@ func main() {
 	r.Use(middleware.NewTrace())             // 注入traceId并打印请求日志 同时注入token
 	r.Use(middleware.NewCustomRecovery())    // 使用自定义异常恢复中间件
 	r.Use(middleware.NewAuthorizer(enforce)) // 权限验证中间件
+
+	// 注册 RBAC 管理 API 路由组
+	routersAPI := r.Group("/api/routers")
+	{
+		routersAPI.POST("", routerBiz.Create)
+		routersAPI.DELETE("/:id", routerBiz.Delete)
+		routersAPI.PUT("/:id", routerBiz.Update)
+		routersAPI.GET("", routerBiz.List)
+	}
+
+	rolesAPI := r.Group("/api/roles")
+	{
+		rolesAPI.POST("", roleBiz.Create)
+		rolesAPI.DELETE("/:id", roleBiz.Delete)
+		rolesAPI.PUT("/:id", roleBiz.Update)
+		rolesAPI.GET("", roleBiz.List)
+	}
+
+	usersAPI := r.Group("/api/users")
+	{
+		usersAPI.POST("", userBiz.Create)
+		usersAPI.DELETE("/:id", userBiz.Delete)
+		usersAPI.PUT("/:id", userBiz.Update)
+		usersAPI.GET("", userBiz.List)
+	}
+
+	userRolesAPI := r.Group("/api/user-roles")
+	{
+		userRolesAPI.POST("", userRoleBiz.Assign)
+		userRolesAPI.DELETE("", userRoleBiz.Remove)
+		userRolesAPI.GET("/:userId", userRoleBiz.ListByUser)
+	}
+
+	routerRolesAPI := r.Group("/api/router-roles")
+	{
+		routerRolesAPI.POST("", routerRoleBiz.Assign)
+		routerRolesAPI.DELETE("", routerRoleBiz.Remove)
+		routerRolesAPI.GET("/:roleId", routerRoleBiz.ListByRole)
+	}
 
 	r.GET("/web1", func(c *gin.Context) {
 		response.Success(c, "web1 get success", nil)

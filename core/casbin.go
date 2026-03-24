@@ -34,24 +34,14 @@ func NewCasbinAdapter(db *gorm.DB) (*casbin.Enforcer, error) {
 		}
 		return nil, fmt.Errorf("isSuper error")
 	})
-	// 增加角色和角色对应的权限
-	e.AddPolicy("customer", "/web2", "POST")
-	e.AddRoleForUser("zhangsan", "customer")
-	// 移除
-	// E.RemoveGroupingPolicy("zhangsan", "customer")
-	// E.RemovePolicy("customer", "/web2", "POST")
-	e.SavePolicy()
-	// todo: 后续直接从数据库获取表数据 逐条添加
 	return e, nil
 }
 
 func IsSuperAdmin(userName string) bool {
-	for _, user := range []string{"admin", "citybear"} { //ADMINS 是一个切片，从数据库中获取的所有admin用户名
+	for _, user := range []string{"admin", "citybear"} {
 		if user == userName {
 			return true
 		}
 	}
 	return false
 }
-
-// todo: 从数据库获取表数据加载相关策略
